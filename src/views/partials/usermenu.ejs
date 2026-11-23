@@ -1,0 +1,54 @@
+<% if (isAuthenticated) { %>
+<div class="usermenu" aria-label="Open profile overlay">
+  <div class="usermenu__badge">
+    <button type="button" class="usermenu__badge-button" title="Profile">
+      <%- include("../icons/badge-icon") %>
+    </button>
+  </div>
+  <div class="usermenu__badge-overlay">
+    <div class="usermenu__user-info">
+      <h2 class="usermenu__user-name"><%= currentUser.username %></h2>
+      <p>Role: <%= currentUser.role %></p>
+      <p class="usermenu__joined_at">Joined: <%= currentUser.createdAt %></p>
+    </div>
+    <% if (isActivated) { %>
+    <div>
+      <!-- prettier-ignore -->
+      <a
+        class="btn btn-sm" 
+        href="/users/profile" 
+        aria-label="Edit user profile"
+      >Edit profile</a>
+      <!-- prettier-ignore -->
+      <a
+        class="btn btn-sm" 
+        href="/users/password" 
+        aria-label="Change your password"
+      >Change password</a>
+    </div>
+    <% } else { %>
+    <div>
+      <a
+        href="/users/activate"
+        aria-label="Activate your account"
+        class="btn btn-sm btn-action-go"
+        >Activate account</a
+      >
+    </div>
+    <% } %>
+    <form action="/logout" method="post" style="display: inline">
+      <button
+        type="submit"
+        class="usermenu__btn btn btn-sm"
+        aria-label="Logout"
+      >
+        <%- include("../icons/logout-icon") %>
+      </button>
+    </form>
+  </div>
+</div>
+<% } else { %>
+<a href="/login" class="usermenu__btn" aria-label="Login"
+  ><%- include("../icons/login-icon") %></a
+>
+<% } %>

@@ -1,0 +1,46 @@
+.outlet__form-wrapper {
+  min-width: 300px;
+  max-width: fit-content;
+
+  padding: calc(var(--standard-gap) * 2);
+  border-radius: var(--border-radius);
+  background-color: var(--card-bg);
+}
+
+.outlet__form-wrapper h2 {
+  text-align: center;
+}
+
+.outlet__form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--standard-gap) * 2);
+}
+
+.outlet__form input {
+  width: 100%;
+  height: var(--input-tall-height);
+  padding: 0 calc(var(--standard-gap) * 1);
+}
+
+.outlet__form input,
+.outlet__form button {
+  margin-top: calc(var(--standard-gap) * 0.5);
+}
+
+.form-error {
+  color: var(--color-stop-main);
+  text-align: center;
+}
+
+.notification {
+  margin: calc(var(--standard-gap) * 2) 0;
+  padding: var(--standard-gap);
+  background-color: var(--color-green-150);
+  border: 1px solid var(--color-success-border);
+
+  .notification-item.success {
+    color: var(--text-h);
+    text-align: center;
+  }
+}

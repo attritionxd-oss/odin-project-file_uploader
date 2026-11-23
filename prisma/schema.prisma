@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String
+  expiresAt DateTime
+}
+
+enum Status {
+  PENDING_ACTIVATION
+  ACTIVATED
+  TERMINATED
+}
+
+enum Role {
+  MEMBER
+  MODERATOR
+  ADMIN
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  username  String    @unique @db.VarChar(100)
+  firstName String?   @db.VarChar(100)
+  lastName  String?   @db.VarChar(100)
+  hash      String?   @db.Text
+  salt      String?   @db.Text
+  status    Status    @default(PENDING_ACTIVATION)
+  role      Role      @default(MEMBER)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+  deletedAt DateTime?
+}
+
+// !todo
+// model Directory {
+//   id
+//   name
+//   parentId
+//   parent Directory @relation(fields: [parentId], references: [id], onDelete: null) // or Cascade
+// }
+
+// !todo
+// model File {
+//   id
+//   filename
+//   extension
+//   size
+//   mimetype?
+//   directoryId
+//   directory Directory @relation(...)
+// }

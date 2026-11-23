@@ -1,0 +1,33 @@
+<nav class="navlinks__wrapper">
+  <ul class="navlinks__list">
+    <li>
+      <a
+        href="/"
+        class="navlinks__item"
+        title="Home page"
+        aria-label="Link to Home page"
+      >
+        <%- include("../icons/home-icon.ejs") %>
+      </a>
+    </li>
+
+    <% if (isAuthenticated && isActivated) { %>
+    <% if (["ADMIN", "MODERATOR"].includes(locals.currentUser.role)) { %>
+    <li>
+      <a
+        class="navlinks__item"
+        href="/users/manage"
+        title="Manage users"
+        aria-label="Manage site users"
+      >
+        <%- include("../icons/manage-users-icon.ejs") %>
+      </a>
+    </li>
+    <% } %>
+    <% } %>
+
+    <li>
+      <%- include("../partials/usermenu") %>
+    </li>
+  </ul>
+</nav>
