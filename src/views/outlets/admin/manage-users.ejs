@@ -8,19 +8,6 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th class="col-id">
-              <a
-                href="<%= getSortUrl('id') %>"
-                class="sort-link <%= currentSort === 'id' ? 'active' : '' %>"
-                aria-label="ID column header (sort by ID)"
-                title="ID column header (sort by ID)"
-                >ID<span class="sort-icon"
-                  ><%= currentSort === 'id' ? (currentOrder === 'asc' ? '▲' :
-                '▼'): '↕' %></span
-                >
-              </a>
-            </th>
-
             <th class="text-left">
               <a
                 href="<%= getSortUrl('username') %>"
@@ -95,7 +82,6 @@
         <tbody>
           <% users.forEach(user => { %>
           <tr>
-            <td class="col-id"><%= user.id %></td>
             <td class="text-left"><%= user.username %></td>
             <td class="text-left"><%= user.fullName %></td>
             <td class="text-left"><%= user.status %></td>

@@ -289,7 +289,7 @@ export const userController = {
       const sortQuery = req.query.sort;
       const orderQuery = req.query.order?.toLowerCase();
 
-      const currentSort = allowedSortFields[sortQuery] ? sortQuery : "id";
+      const currentSort = allowedSortFields[sortQuery] ? sortQuery : "created";
       const field = allowedSortFields[currentSort];
       const order = orderQuery === "desc" ? "desc" : "asc";
 
@@ -348,7 +348,7 @@ export const userController = {
 
   activateUser: async (req, res, next) => {
     try {
-      const user_id = parseInt(req.params[0], 10);
+      const user_id = req.params.id;
       if (!user_id) {
         const error = new Error(`User #${user_id} was not found.`);
         error.statusCode = 404;
@@ -362,7 +362,7 @@ export const userController = {
         return next(error);
       }
 
-      const activatedUser = await userService.activate(user_id);
+      const activatedUser = await userService.activate(user.id);
       if (!activatedUser) {
         const error = new Error("Internal Server Error");
         error.statusCode = 500;
@@ -382,7 +382,7 @@ export const userController = {
 
   terminateUser: async (req, res, next) => {
     try {
-      const user_id = parseInt(req.params[0], 10);
+      const user_id = req.params.id;
       if (!user_id) {
         const error = new Error(`User #${user_id} was not found.`);
         error.statusCode = 404;
@@ -396,7 +396,7 @@ export const userController = {
         return next(error);
       }
 
-      const terminatedUser = await userService.terminate(user_id);
+      const terminatedUser = await userService.terminate(user.id);
       if (!terminatedUser) {
         const error = new Error("Internal Server Error");
         error.statusCode = 500;
@@ -416,7 +416,7 @@ export const userController = {
 
   restoreUser: async (req, res, next) => {
     try {
-      const user_id = parseInt(req.params[0], 10);
+      const user_id = req.params.id;
       if (!user_id) {
         const error = new Error(`User #${user_id} was not found.`);
         error.statusCode = 404;
@@ -430,7 +430,7 @@ export const userController = {
         return next(error);
       }
 
-      const restoredUser = await userService.activate(user_id);
+      const restoredUser = await userService.activate(user.id);
       if (!restoredUser) {
         const error = new Error("Internal Server Error");
         error.statusCode = 500;

@@ -72,21 +72,21 @@ router.get(
 );
 
 router.post(
-  /^\/(\d+)\/activate$/,
+  "/:id/activate",
   requireActive,
   requireRole("ADMIN", "MODERATOR"),
   userController.activateUser,
 );
 
 router.post(
-  /^\/(\d+)\/terminate$/,
+  "/:id/terminate",
   requireActive,
   requireRole("ADMIN"),
   userController.terminateUser,
 );
 
 router.post(
-  /^\/(\d+)\/restore$/,
+  "/:id/restore",
   requireActive,
   requireRole("ADMIN", "MODERATOR"),
   userController.restoreUser,

@@ -18,6 +18,8 @@ afterAll(async () => {
 });
 
 describe("User Service Layer Integration", () => {
+  const nonExistentId = "some-id";
+  const invalidaIdType = 99;
   const adminPayload = {
     username: "test_admin",
     firstName: "test",
@@ -86,7 +88,7 @@ describe("User Service Layer Integration", () => {
 
       const data = await userService.getAll({
         includeDeleted: true,
-        field: "id",
+        field: "created",
         order: "desc",
       });
 
@@ -99,6 +101,33 @@ describe("User Service Layer Integration", () => {
         { username: adminPayload.username, status: "PENDING_ACTIVATION" },
         { username: userPayload2.username, status: "TERMINATED" },
         { username: userPayload1.username, status: "PENDING_ACTIVATION" },
+      ]);
+    });
+
+    it("should return all records sorted by fullName", async () => {
+      await userService.registerUser(userPayload1);
+      await userService.registerUser(userPayload2);
+      await userService.registerUser(adminPayload);
+
+      const data = await userService.getAll({
+        includeDeleted: true,
+        field: "fullName",
+        order: "asc",
+      });
+      expect(data).toMatchObject([
+        { username: adminPayload.username },
+        { username: userPayload1.username },
+        { username: userPayload2.username },
+      ]);
+    });
+
+    it("should return records' username if first and last names are empty strings", async () => {
+      await userService.registerUser({
+        username: "test_user3",
+      });
+
+      expect(await userService.getAll()).toMatchObject([
+        { fullName: "test_user3" },
       ]);
     });
 
@@ -129,13 +158,13 @@ describe("User Service Layer Integration", () => {
 
   describe("getById()", () => {
     it("should return data when table is seeded", async () => {
-      await userService.registerUser(userPayload1);
+      const user = await userService.registerUser(userPayload1);
 
-      expect(await userService.getById(1)).toMatchObject(userPayload1);
+      expect(await userService.getById(user.id)).toMatchObject(userPayload1);
     });
 
     it("should return null when specified ID is not found", async () => {
-      expect(await userService.getById(1)).toBeNull();
+      expect(await userService.getById(nonExistentId)).toBeNull();
     });
 
     it("should throw an error if no ID is passed", async () => {
@@ -144,14 +173,14 @@ describe("User Service Layer Integration", () => {
       );
     });
 
-    it("should throw an error if ID is not a number", async () => {
+    it("should throw an error if ID is not a string", async () => {
       expect.assertions(2);
 
       try {
-        await userService.getById("non-number");
+        await userService.getById(invalidaIdType);
       } catch (error) {
         expect(error).toBeInstanceOf(Error);
-        expect(await error.message).toBe("`id` must be a number.");
+        expect(await error.message).toBe("`id` must be a string.");
       }
     });
   });
@@ -176,7 +205,7 @@ describe("User Service Layer Integration", () => {
     });
 
     it("should throw an error if username is not a string", async () => {
-      await expect(userService.getByUsername(99)).rejects.toThrow(
+      await expect(userService.getByUsername(invalidaIdType)).rejects.toThrow(
         "`username` must be a string.",
       );
     });
@@ -212,7 +241,7 @@ describe("User Service Layer Integration", () => {
     });
 
     it("should return null when specified ID is not found", async () => {
-      expect(await userService.activate(99)).toBeNull();
+      expect(await userService.activate(nonExistentId)).toBeNull();
     });
 
     it("should throw an error if no target user ID is passed", async () => {
@@ -226,14 +255,14 @@ describe("User Service Layer Integration", () => {
       }
     });
 
-    it("should throw an error if target user ID is not a number", async () => {
+    it("should throw an error if target user ID is not a string", async () => {
       expect.assertions(2);
 
       try {
-        await userService.activate("not-a-number");
+        await userService.activate(invalidaIdType);
       } catch (error) {
         expect(error).toBeInstanceOf(Error);
-        expect(await error.message).toBe("`targetUserId` must be a number.");
+        expect(await error.message).toBe("`targetUserId` must be a string.");
       }
     });
   });
@@ -263,7 +292,7 @@ describe("User Service Layer Integration", () => {
 
     it("should return null when specified ID is not found", async () => {
       expect(
-        await userService.updateRole(99, { role: "MODERATOR" }),
+        await userService.updateRole(nonExistentId, { role: "MODERATOR" }),
       ).toBeNull();
     });
 
@@ -282,10 +311,10 @@ describe("User Service Layer Integration", () => {
       expect.assertions(2);
 
       try {
-        await userService.updateRole("non-number", { role: "MODERATOR" });
+        await userService.updateRole(invalidaIdType, { role: "MODERATOR" });
       } catch (error) {
         expect(error).toBeInstanceOf(Error);
-        expect(await error.message).toBe("`id` must be a number.");
+        expect(await error.message).toBe("`id` must be a string.");
       }
     });
   });
@@ -303,7 +332,7 @@ describe("User Service Layer Integration", () => {
     });
 
     it("should return null when specified ID is not found", async () => {
-      expect(await userService.terminate(99)).toBeNull();
+      expect(await userService.terminate(nonExistentId)).toBeNull();
     });
 
     it("should return null when user is already terminated", async () => {
@@ -333,14 +362,14 @@ describe("User Service Layer Integration", () => {
       }
     });
 
-    it("should throw an error if ID is not a number", async () => {
+    it("should throw an error if ID is not a string", async () => {
       expect.assertions(2);
 
       try {
-        await userService.terminate("not-a-number");
+        await userService.terminate(invalidaIdType);
       } catch (error) {
         expect(error).toBeInstanceOf(Error);
-        expect(await error.message).toBe("`id` must be a number.");
+        expect(await error.message).toBe("`id` must be a string.");
       }
     });
   });
@@ -429,7 +458,7 @@ describe("User Service Layer Integration", () => {
 
     it("should return null when specified ID is not found", async () => {
       expect(
-        await userService.updateProfile(99, { firstName: "new" }),
+        await userService.updateProfile(nonExistentId, { firstName: "new" }),
       ).toBeNull();
     });
 
@@ -460,7 +489,7 @@ describe("User Service Layer Integration", () => {
 
     it("should return null when specified ID is not found", async () => {
       expect(
-        await userService.changePassword(99, {
+        await userService.changePassword(nonExistentId, {
           hash: "new long hash",
           salt: "new random salt",
         }),

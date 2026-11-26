@@ -82,8 +82,8 @@ const userService = {
     if (!id) {
       throw new Error("`id` must be specified.");
     }
-    if (typeof id !== "number") {
-      throw new Error("`id` must be a number.");
+    if (typeof id !== "string") {
+      throw new Error("`id` must be a string.");
     }
     const user = await prisma.user.findUnique({
       where: { id },
@@ -106,8 +106,8 @@ const userService = {
     if (!targetUserId) {
       throw new Error("`targetUserId` must be specified.");
     }
-    if (typeof targetUserId !== "number") {
-      throw new Error("`targetUserId` must be a number.");
+    if (typeof targetUserId !== "string") {
+      throw new Error("`targetUserId` must be a string.");
     }
 
     if (!(await prisma.user.findUnique({ where: { id: targetUserId } }))) {
@@ -128,8 +128,8 @@ const userService = {
     if (!id) {
       throw new Error("`id` must be specified.");
     }
-    if (typeof id !== "number") {
-      throw new Error("`id` must be a number.");
+    if (typeof id !== "string") {
+      throw new Error("`id` must be a string.");
     }
 
     const validUser = await prisma.user.findUnique({
@@ -152,8 +152,8 @@ const userService = {
     if (!id) {
       throw new Error("`id` must be specified.");
     }
-    if (typeof id !== "number") {
-      throw new Error("`id` must be a number.");
+    if (typeof id !== "string") {
+      throw new Error("`id` must be a string.");
     }
     const validateUser = await prisma.user.findUnique({ where: { id } });
     if (!validateUser || validateUser.status === "TERMINATED") {
