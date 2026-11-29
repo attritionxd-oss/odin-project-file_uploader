@@ -4,7 +4,15 @@ import prettierConfig from "eslint-config-prettier";
 
 export default [
   {
-    ignores: ["node_modules/", "dist/", "build/", "coverage/", "sandbox/"],
+    ignores: [
+      "node_modules/",
+      "dist/",
+      "build/",
+      "coverage/",
+      "sandbox/",
+      "generated/",
+      "supabase/",
+    ],
   },
   js.configs.recommended,
   {
