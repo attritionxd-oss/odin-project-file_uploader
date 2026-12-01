@@ -32,34 +32,52 @@ enum Role {
 }
 
 model User {
-  id        String    @id @default(uuid())
-  username  String    @unique @db.VarChar(100)
-  firstName String?   @db.VarChar(100)
-  lastName  String?   @db.VarChar(100)
-  hash      String?   @db.Text
-  salt      String?   @db.Text
-  status    Status    @default(PENDING_ACTIVATION)
-  role      Role      @default(MEMBER)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  id          String      @id @default(uuid())
+  username    String      @unique @db.VarChar(100)
+  firstName   String?     @db.VarChar(100)
+  lastName    String?     @db.VarChar(100)
+  hash        String?     @db.Text
+  salt        String?     @db.Text
+  status      Status      @default(PENDING_ACTIVATION)
+  role        Role        @default(MEMBER)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  deletedAt   DateTime?
+  directories Directory[]
+  files       FileItem[]
 }
 
-// !todo
-// model Directory {
-//   id
-//   name
-//   parentId
-//   parent Directory @relation(fields: [parentId], references: [id], onDelete: null) // or Cascade
-// }
+model Directory {
+  id        String      @id @default(uuid())
+  name      String
+  isShared  Boolean     @default(false)
+  ownerId   String
+  owner     User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    Directory?  @relation("DirectoryHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Directory[] @relation("DirectoryHierarchy")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  fileItems FileItem[]
 
-// !todo
-// model File {
-//   id
-//   filename
-//   extension
-//   size
-//   mimetype?
-//   directoryId
-//   directory Directory @relation(...)
-// }
+  @@index([ownerId, parentId])
+}
+
+model FileItem {
+  id          String     @id @default(uuid())
+  name        String
+  storageKey  String     @unique
+  bucketName  String
+  mimeType    String
+  sizeBytes   Int
+  isShared    Boolean    @default(false)
+  ownerId     String
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  directoryId String?
+  directory   Directory? @relation(fields: [directoryId], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([ownerId, directoryId])
+  @@index([isShared])
+}

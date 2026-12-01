@@ -34,17 +34,20 @@
     "db:studio:test": "node --env-file=.env.test.local ./node_modules/prisma/build/index.js studio",
     "db:seed": "node --env-file=.env.development.local ./prisma/seed.js",
     "db:seed:test": "node --env-file=.env.test.local ./prisma/seed.js",
-    "test": "node --env-file=.env.test.local ./node_modules/.bin/jest --watch --runInBand --detectOpenHandles"
+    "test": "node --env-file=.env.test.local ./node_modules/.bin/jest --watch --runInBand --detectOpenHandles",
+    "test:config": "node --env-file=.env.development.local ./node_modules/.bin/jest --config ./tests/config/jest.confirmation.config.js --watch --runInBand"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@quixo3/prisma-session-store": "^3.1.21",
+    "@supabase/supabase-js": "^2.119.2",
     "connect-pg-simple": "^10.0.0",
     "ejs": "^6.0.1",
     "express": "^5.2.1",
     "express-session": "^1.19.0",
     "express-validator": "^7.3.2",
+    "multer": "^2.5.0",
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
     "pg": "^8.23.1",
