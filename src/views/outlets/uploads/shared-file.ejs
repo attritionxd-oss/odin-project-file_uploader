@@ -1,0 +1,52 @@
+<div class="outlet__outlet-wrapper">
+  <section class="share-file__card">
+    <header>
+      <h1><%= title %></h1>
+      <% if (isAuthenticated) { %>
+      <a href="/uploads">Back to Uploads</a>
+      <% } %>
+    </header>
+
+    <% if (!isShared) { %>
+    <div class="alert alert-error" role="alert">
+      <p>
+        This file is currently private and cannot be viewed or downloaded via a
+        public share link.
+      </p>
+    </div>
+    <% } else { %>
+    <div class="shared-file-card">
+      <!-- prettier-ignore -->
+      <div class="file-meta">
+        <p>Type: <%= file.mimeType %></p>
+        <p>Size: <%= file.sizeBytes %></p>
+        <a
+          href="/<%= downloadUrl %>"
+          title="Download this file"
+          aria-label="Download this file"
+          >Download</a
+        >
+      </div>
+
+      <div class="file-details">
+        <% if (imageUrl) { %>
+        <p>File preview:</p>
+        <img
+          src="<%= imageUrl %>"
+          alt="<%= file.name %>"
+          class="shared-image"
+        />
+        <% } else { %>
+        <p>No preview available:</p>
+        <div
+          title="No preview available."
+          aria-label="No preview available. Type: <%= file.type %>"
+        >
+          <%- include("../../icons/file-no-preview-icon") %>
+        </div>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
+  </section>
+</div>

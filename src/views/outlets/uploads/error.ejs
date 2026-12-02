@@ -1,0 +1,21 @@
+<div class="outlet__outlet-wrapper">
+  <section class="uploads-page">
+    <div class="error-box" role="alert">
+      <h1><%= title || 'Upload Error' %></h1>
+      <p><%= message || 'Unable to process your request.' %></p>
+
+      <% const safeErrors = typeof errors !== 'undefined' && Array.isArray(errors) ? errors : []; %>
+      <% if (safeErrors.length > 0) { %>
+      <ul>
+        <% safeErrors.forEach((err) => { %>
+        <li><%= err.msg %></li>
+        <% }) %>
+      </ul>
+      <% } %>
+
+      <% if (isAuthenticated && isActivated) { %>
+      <p><a href="/uploads">Return to My Files</a></p>
+      <% } %>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,29 @@
+<aside class="uploads__directories uploads-section">
+  <h2>Directories</h2>
+  <% if (dirList.length === 0) { %>
+  <p class="empty-state">No directories in this location.</p>
+  <% } else { %>
+  <ul class="item-list">
+    <% dirList.forEach((dir) => { %>
+    <li class="item-row-wrapper">
+      <div class="item-row" title="<%= dir.dirMetaFmt %>">
+        <!-- prettier-ignore -->
+        <a class="item-name" href="/uploads?dirId=<%= dir.id %>"><%= dir.name %></a>
+        <form action="/uploads/directories/<%= dir.id %>/share" method="post">
+          <button
+            type="submit"
+            class="btn btn-sm btn-thin btn-no-outline"
+            data-endpoint="/uploads/directories/<%= dir.id %>/share"
+            data-next-shared="<%= !dir.isShared %>"
+            title="<%= dir.isShared ? 'Disable' : 'Enable' %> sharing. Currently: <%= dir.isShared ? 'Shared' : 'Private' %>"
+            aria-label="<%= dir.isShared ? 'Disable' : 'Enable' %> sharing. Currently: <%= dir.isShared ? 'Shared' : 'Private' %>"
+          >
+            <%- dir.isShared ? include("../../../icons/unlocked-icon") : include("../../../icons/locked-icon") %>
+          </button>
+        </form>
+      </div>
+    </li>
+    <% }) %>
+  </ul>
+  <% } %>
+</aside>

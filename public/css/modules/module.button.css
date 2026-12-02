@@ -34,6 +34,10 @@
   font-size: calc(var(--font-size) * 0.9);
 }
 
+.btn-thin {
+  padding: 0.375rem;
+}
+
 .btn-tall {
   height: var(--btn-tall-height);
 }
@@ -60,6 +64,18 @@
 
 .btn-outline:hover,
 .btn-outline:focus-visible {
+  background-color: var(--color-blue-100);
+  border-color: transparent;
+  outline-color: var(--color-blue-200);
+  outline-offset: 2px;
+}
+
+.btn-no-outline {
+  background-color: transparent;
+}
+
+.btn-no-outline:hover,
+.btn-no-outline:focus-visible {
   background-color: var(--color-blue-100);
   border-color: transparent;
   outline-color: var(--color-blue-200);

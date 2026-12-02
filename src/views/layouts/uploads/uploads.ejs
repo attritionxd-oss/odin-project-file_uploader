@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" style="overflow: hidden">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> | File Uploader</title>
+    <style>
+      #root {
+        color: #9ca3af;
+        background-color: #1f242d;
+      }
+    </style>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/modules/uploads/upload-index.css" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <script type="module" src="/js/uploads.js"></script>
+    <script type="module" src="/script.js"></script>
+  </head>
+
+  <body id="root">
+    <%- include("../../partials/header") %>
+    <main class="uploads__main-wrapper">
+      <!-- prettier-ignore -->
+      <% const safeErrors = typeof errors !== 'undefined' && Array.isArray(errors) ? errors : []; %>
+      <% const safeFormData = typeof formData !== 'undefined' && formData ? formData : {}; %>
+      <% const activeDirId = typeof currentDirId !== 'undefined' && currentDirId ? currentDirId : (safeFormData.parentId || safeFormData.directoryId || ''); %>
+      <% const dirList = typeof directories !== 'undefined' && Array.isArray(directories) ? directories : []; %>
+      <% const fileList = typeof files !== 'undefined' && Array.isArray(files) ? files : []; %>
+
+      <%- include("../uploads/partials/directories", {dirList: dirList}) %>
+
+      <section class="uploads__section-wrapper">
+        <header class="uploads-header-wrapper">
+          <section class="uploads-header">
+            <h1><%= title %></h1>
+            <% if (currentDirId) { %>
+            <a href="/uploads">Back to Root</a>
+            <% } %>
+          </section>
+
+          <section class="uploads-actions">
+            <form action="/uploads/directories" method="POST" class="card-form">
+              <h3>New Directory</h3>
+              <span>
+                <% if (activeDirId) { %>
+                <input
+                  type="hidden"
+                  name="parentId"
+                  value="<%= activeDirId %>"
+                />
+                <% } %>
+                <input
+                  id="dir-name"
+                  name="name"
+                  type="text"
+                  maxlength="100"
+                  placeholder="Directory Name"
+                  value="<%= safeFormData.name || '' %>"
+                  required
+                  class="uploads__input-text"
+                />
+                <button
+                  type="submit"
+                  class="btn btn-sm"
+                  title="Create directory"
+                  aria-label="Create directory"
+                >
+                  Create Directory
+                </button>
+              </span>
+            </form>
+            <form
+              action="/uploads/files"
+              method="POST"
+              enctype="multipart/form-data"
+              class="card-form"
+            >
+              <h3>Upload File (Max 1 MB)</h3>
+              <span>
+                <% if (activeDirId) { %>
+                <input
+                  type="hidden"
+                  name="directoryId"
+                  value="<%= activeDirId %>"
+                />
+                <% } %>
+                <label for="upload-file">Select File</label>
+                <input
+                  id="upload-file"
+                  name="file"
+                  type="file"
+                  required
+                  class="uploads__input-file sm"
+                />
+                <button
+                  type="submit"
+                  class="btn btn-sm btn-thin"
+                  title="Upload selected file"
+                  aria-label="Upload selected file"
+                >
+                  <%- include("../../icons/upload-icon") %>
+                </button>
+              </span>
+            </form>
+
+            <% if (safeErrors.length > 0) { %>
+            <div class="alert alert-error" role="alert">
+              <ul>
+                <% safeErrors.forEach((err) => { %>
+                <li><%= err.msg %></li>
+                <% }) %>
+              </ul>
+            </div>
+            <% } %>
+          </section>
+        </header>
+
+        <%- include("../uploads/partials/files", {fileList: fileList}) %>
+      </section>
+    </main>
+  </body>
+</html>

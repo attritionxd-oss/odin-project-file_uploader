@@ -21,9 +21,13 @@
   background-color: var(--card-bg);
 }
 
-.outlet__outlet-wrapper.full {
+.outlet__outlet-wrapper.h-full {
   min-height: 100%;
   overflow: scroll;
+}
+
+.outlet__outlet-wrapper.w-full {
+  min-width: calc(100vw - calc(var(--standard-gap) * 2));
 }
 
 .error__error-container {

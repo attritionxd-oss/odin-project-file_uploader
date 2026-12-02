@@ -1,8 +1,9 @@
 import { Router } from "express";
-import { indexController } from "./index.controller.js";
 
 const router = Router();
 
-router.get("/", indexController.index);
+router.get("/", (_req, res) => {
+  return res.redirect("/uploads");
+});
 
 export default router;

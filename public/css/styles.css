@@ -7,8 +7,7 @@
 @import url("/css/modules/index-page.css");
 @import url("/css/modules/module.outlet.css");
 @import url("/css/modules/module.button.css");
-@import url("/css/modules/module.form.css");
-@import url("/css/modules/uploads/form.css");
+@import url("/css/modules/uploads/share-file.css");
 @import url("/css/modules/users/manage-user.css");
 @import url("/css/modules/users/register-success.css");
 
@@ -88,9 +87,17 @@ a {
   height: 24px;
   width: 24px;
   stroke-width: 2;
+}
+
+.svg-color-primary,
+.svg-color-primary:hover {
+  color: var(--text-h);
+}
+
+.svg-color-subtle {
   color: var(--text);
 }
 
-.svg-icon:hover {
+.svg-color-subtle:hover {
   color: var(--color-purple-500);
 }

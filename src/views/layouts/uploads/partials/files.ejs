@@ -1,0 +1,132 @@
+<section class="uploads__files uploads-section">
+  <h2>Files</h2>
+  <% if (fileList.length === 0) { %>
+  <p class="empty-state">No files in this location.</p>
+  <% } else { %>
+  <ul class="item-list">
+    <% fileList.forEach((file) => { %>
+    <% const activeRename = typeof renameFeedback !== "undefined" && renameFeedback ? renameFeedback : null; %>
+    <% const isRenameTarget = activeRename && activeRename.fileId === file.id %>
+    <% const renameInputValue = isRenameTarget ? activeRename.name : file.name; %>
+
+    <li class="item-row-wrapper">
+      <div class="item-row" title="<%= file.fileMetaFmt %>">
+        <div class="file-details">
+          <% if (file.displayUrl) { %>
+          <img
+            src="<%= file.displayUrl %>"
+            class="image-preview"
+            alt="<%= file.name %> | <%= file.mimeType %>"
+          />
+          <% } else { %>
+          <div
+            title="No preview available"
+            aria-label="No preview available. Type: <%= file.type %>"
+          >
+            <%- include("../../../icons/file-no-preview-icon") %>
+          </div>
+          <% } %>
+          <!-- prettier-ignore -->
+          <span style="text-transform: capitalize; text-align: center;"><%= file.type %>, <%= file.sizeKBytesFmt %> KB</span>
+        </div>
+
+        <div class="file-controls">
+          <input
+            type="text"
+            name="name"
+            value="<%= renameInputValue %>"
+            data-endpoint="/uploads/files/<%= file.id %>/rename"
+            maxlength="150"
+            required
+            class="uploads__input-text <%= isRenameTarget ? 'input-error' : '' %>"
+            aria-invalid="<%= isRenameTarget ? 'true' : 'false' %>"
+            title="Enter a new filename <%= renameInputValue %>"
+            aria-label="Enter a new filename"
+            form="form__file-rename-<%= file.id %>"
+          />
+
+          <span>
+            <button
+              type="submit"
+              class="btn btn-sm"
+              title="Rename this file"
+              data-endpoint="/uploads/files/<%= file.id %>/rename"
+              aria-label="Rename this file"
+              form="form__file-rename-<%= file.id %>"
+            >
+              Rename
+            </button>
+
+            <button
+              type="submit"
+              class="js-share-toggle btn btn-sm btn-thin"
+              data-endpoint="/uploads/files/<%= file.id %>/share"
+              data-next-shared="<%= !file.isShared %>"
+              title="<%= file.isShared ? 'Disable' : 'Enable' %> sharing. Currently: <%= file.isShared ? 'Shared' : 'Private' %>"
+              aria-label="<%= file.isShared ? 'Disable' : 'Enable' %> sharing. Currently: <%= file.isShared ? 'Shared' : 'Private' %>"
+              form="form__file-share-<%= file.id %>"
+            >
+              <%- file.isShared ? include("../../../icons/unlocked-icon") : include("../../../icons/locked-icon") %>
+            </button>
+
+            <a
+              href="/uploads/files/<%= file.id %>/download"
+              class="btn btn-sm btn-thin"
+              title="Download this file"
+              aria-label="Download this file"
+              ><%- include ("../../../icons/download-icon") %></a
+            >
+
+            <button
+              class="btn btn-sm btn-thin js-copy-share-link"
+              title="Copy Share link"
+              aria-label="Copy Share link"
+              data-share-url="<%= file.shareUrl %>"
+            >
+              <%- include("../../../icons/share-icon") %>
+            </button>
+            <span class="copy-feedback" aria-live="polite"></span>
+
+            <button
+              type="submit"
+              class="btn btn-sm btn-thin btn-action-danger"
+              data-endpoint="/uploads/files/<%= file.id %>"
+              title="Delete this file"
+              aria-label="Delete this file"
+              form="form__file-delete-<%= file.id %>"
+            >
+              <%- include("../../../icons/delete-icon") %>
+            </button>
+          </span>
+
+          <% if (isRenameTarget) { %>
+          <p class="rename-error" role="alert"><%= activeRename.message %></p>
+          <% } %>
+        </div>
+      </div>
+    </li>
+    <li style="visibility: hidden; opacity: 0; display: none">
+      <form
+        action="/uploads/files/<%= file.id %>/rename"
+        method="post"
+        class="uploads__inline-form"
+        data-endpoint="/uploads/files/<%= file.id %>/rename"
+        id="form__file-rename-<%= file.id %>"
+      ></form>
+      <form
+        action="/uploads/files/<%= file.id %>/share"
+        method="post"
+        class="uploads__inline-form"
+        id="form__file-share-<%= file.id %>"
+      ></form>
+      <form
+        action="/uploads/files/<%= file.id %>"
+        method="post"
+        class="uploads__inline-form"
+        id="form__file-delete-<%= file.id %>"
+      ></form>
+    </li>
+    <% }) %>
+  </ul>
+  <% } %>
+</section>

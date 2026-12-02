@@ -15,15 +15,11 @@ import {
 import { sessionFlash } from "#modules/sessionFlash/sessionFlash.middleware.js";
 import { sessionMiddleware } from "#config/session.js";
 import { passportSession } from "#config/passport.js";
-import {
-  attachCurrentUser,
-  requireActive,
-  requireAuth,
-} from "#modules/auth/auth.middleware.js";
+import { attachCurrentUser } from "#modules/auth/auth.middleware.js";
 
 // router imports
 import indexRoutes from "#modules/index/index.routes.js";
-// import uploadRoutes from "#modules/upload/upload.routes.js";
+import uploadRoutes from "#modules/upload/upload.routes.js";
 import authRoutes from "#modules/auth/auth.routes.js";
 import userRoutes from "#modules/users/user.routes.js";
 
@@ -53,8 +49,8 @@ app.use(attachCurrentUser);
 // routers
 app.use("/", authRoutes);
 app.use("/users", userRoutes);
-// app.use("/uploads", requireAuth, requireActive, uploadRoutes);
-app.use("/", requireAuth, requireActive, indexRoutes);
+app.use("/uploads", uploadRoutes);
+app.use("/", indexRoutes);
 
 // error handling
 app.use(handleNotFound);
