@@ -53,8 +53,6 @@ export class SupabaseStorageAdapter {
       throw new Error(
         `Failed to ensure Supabase bucket "${bucket}: ${error.message}`,
       );
-      // !todo:current_error:
-      // Failed to ensure Supabase bucket "user-3606c3f9-8123-4e4b-b932-2893e1cd3bc8: Invalid Compact JWS
     }
 
     return data;
