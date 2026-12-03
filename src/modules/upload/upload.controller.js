@@ -10,6 +10,7 @@ import {
   ALLOWED_SHARE_DURATIONS,
   computeExpirationTimestamp,
 } from "#utils/computeExpirationTimestamp.js";
+import { validateUuidV4 } from "#utils/validateUuidv4.js";
 
 const DISPLAYABLE_IMAGE_MIME_TYPES = new Set([
   "image/jpeg",
@@ -343,10 +344,18 @@ export function createUploadController({
           where: { id: req.params.id },
         });
         if (!fileRaw) {
-          return res.status(404).json({ error: "File not found" });
+          const error = new Error("File not found.");
+          error.statusCode = 404;
+          return next(error);
         }
         const file = {
           ...fileRaw,
+          createdAtFmt: !fileRaw.createdAt
+            ? null
+            : formatTimestamp(fileRaw.createdAt, { variant: "medium" }),
+          updatedAtFmt: !fileRaw.updatedAt
+            ? null
+            : formatTimestamp(fileRaw.updatedAt, { variant: "medium" }),
           type: fileRaw.mimeType.includes("/")
             ? fileRaw.mimeType.split("/")[0]
             : fileRaw.mimeType,
@@ -396,9 +405,9 @@ export function createUploadController({
             where: { id: normalizedParentId, ownerId: req.user.id },
           });
           if (!parent) {
-            return res
-              .status(404)
-              .json({ error: "Parent directory not found" });
+            const error = new Error("Parent directory not found.");
+            error.statusCode = 404;
+            return next(error);
           }
         }
 
@@ -427,7 +436,9 @@ export function createUploadController({
     async uploadFile(req, res, next) {
       try {
         if (!req.file) {
-          return res.status(400).json({ error: "No file provided" });
+          const error = new Error("No file provided.");
+          error.statusCode = 400;
+          return next(error);
         }
 
         const directoryId = req.body.directoryId || null;
@@ -436,9 +447,9 @@ export function createUploadController({
             where: { id: directoryId, ownerId: req.user.id },
           });
           if (!dir) {
-            return res
-              .status(404)
-              .json({ error: "Target directory not found" });
+            const error = new Error("Target directory not found.");
+            error.statusCode = 404;
+            return next(error);
           }
         }
 
@@ -485,7 +496,9 @@ export function createUploadController({
           where: { id: req.params.id },
         });
         if (!file) {
-          return res.status(404).json({ error: "File not found" });
+          const error = new Error("File not found.");
+          error.statusCode = 404;
+          return next(error);
         }
 
         const allowed = await canUserReadFile(file, req.user?.id);
@@ -515,7 +528,7 @@ export function createUploadController({
       try {
         const fileId = req.params.id;
 
-        const redirectWithError = (status, message) => {
+        const redirectWithError = (status, message, dirId) => {
           req.flash("renameError", {
             fileId,
             name: req.body?.name ?? "",
@@ -523,16 +536,25 @@ export function createUploadController({
           });
 
           if (req.accepts("html") && !req.xhr) {
-            return res.redirect("/uploads");
+            return res.redirect(dirId ? `/uploads?dirId=${dirId}` : "/uploads");
           }
           return res.status(status).json({ error: message, fileId });
         };
+
         const validationErrors = req.validationErrors;
+        let redirectToId = "";
+        if (!validateUuidV4(req.body.redirectToId)) {
+          const error = new Error("Directory not found.");
+          error.statusCode = 404;
+          return next(error);
+        } else {
+          redirectToId = req.body.redirectToId;
+        }
         if (validationErrors?.length > 0) {
-          return redirectWithError(422, validationErrors[0].msg);
+          return redirectWithError(422, validationErrors[0].msg, redirectToId);
         }
 
-        const submittedName = matchedData(req);
+        const { name: submittedName } = matchedData(req);
 
         const existing = await prisma.fileItem.findUnique({
           where: { id: fileId },
@@ -546,11 +568,15 @@ export function createUploadController({
 
         const updated = await prisma.fileItem.update({
           where: { id: existing.id },
-          data: { name: submittedName.name },
+          data: { name: submittedName },
         });
 
         if (req.accepts("html") && !req.xhr) {
-          return res.redirect("/uploads");
+          return res.redirect(
+            existing.directoryId
+              ? `/uploads?dirId=${existing.directoryId}`
+              : "/uploads",
+          );
         }
         return res.json({ file: updated });
       } catch (error) {
@@ -572,12 +598,15 @@ export function createUploadController({
 
         const updated = await prisma.fileItem.update({
           where: { id: existing.id },
-          data: { isShared: !existing.isShared },
-          // data: { isShared: Boolean(req.body.isShared) }, // !todo: determine why use Boolean(...)
+          data: { isShared: Boolean(!existing.isShared) },
         });
 
         if (req.accepts("html") && !req.xhr) {
-          return res.redirect("/uploads");
+          return res.redirect(
+            existing.directoryId
+              ? `/uploads?dirId=${existing.directoryId}`
+              : "/uploads",
+          );
         }
         return res.json({ file: updated });
       } catch (error) {
@@ -604,7 +633,7 @@ export function createUploadController({
         if (nextShared) {
           if (!ALLOWED_SHARE_DURATIONS.has(duration)) {
             const error = new Error(
-              "Duration must be one of 1d, 7d, 10d, 30d, 3m, 6m, 1y",
+              "Duration must be one of 1d, 7d, 10d, 30d, 3m, 6m, 1y.",
             );
             error.statusCode = 422;
             return next(error);
@@ -618,7 +647,11 @@ export function createUploadController({
         });
 
         if (req.accepts("html") && !req.xhr) {
-          return res.redirect("/uploads");
+          return res.redirect(
+            existing.parentId
+              ? `/uploads?dirId=${existing.parentId}`
+              : "/uploads",
+          );
         }
         return res.json({ directory: updated });
       } catch (error) {
@@ -648,7 +681,11 @@ export function createUploadController({
         });
 
         if (req.accepts("html") && !req.xhr) {
-          return res.redirect("/uploads");
+          return res.redirect(
+            existing.directoryId
+              ? `/uploads?dirId=${existing.directoryId}`
+              : "/uploads",
+          );
         }
         return res.status(200).json({ deleted: true, id: existing.id });
       } catch (error) {

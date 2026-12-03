@@ -33,6 +33,7 @@ export const validateRenameFile = [
     .trim()
     .isLength({ min: 1, max: 150 })
     .withMessage("File name must be between 1 and 150 characters."),
+  body("redirectToId").isUUID().withMessage("Invalid directory ID."),
 ];
 
 export const validateIdParam = [

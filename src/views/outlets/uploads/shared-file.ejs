@@ -20,6 +20,8 @@
       <div class="file-meta">
         <p>Type: <%= file.mimeType %></p>
         <p>Size: <%= file.sizeBytes %></p>
+        <p>Created: <%= file.createdAtFmt %></p>
+        <p>Updated: <%= file.updatedAtFmt %></p>
         <a
           href="/<%= downloadUrl %>"
           title="Download this file"

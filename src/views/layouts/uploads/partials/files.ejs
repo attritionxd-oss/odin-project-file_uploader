@@ -32,6 +32,12 @@
 
         <div class="file-controls">
           <input
+            type="hidden"
+            name="redirectToId"
+            value="<%= currentDirId %>"
+            form="form__file-rename-<%= file.id %>"
+          />
+          <input
             type="text"
             name="name"
             value="<%= renameInputValue %>"
