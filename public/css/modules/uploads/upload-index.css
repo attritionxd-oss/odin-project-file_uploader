@@ -50,10 +50,11 @@
 
 .uploads-header {
   display: flex;
-  flex-wrap: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--standard-gap);
   width: 100%;
+  margin-top: var(--standard-gap);
 }
 
 .uploads__directories {
@@ -79,10 +80,11 @@
   overflow-y: scroll;
 }
 
-/* .uploads__directories h2,
-.uploads-header h1 {
-  margin-top: var(--standard-gap);
-} */
+/* .uploads__directories h2, */
+.uploads-header > * {
+  margin: 0;
+  line-height: 1.6;
+}
 
 .file-meta {
   display: inline;

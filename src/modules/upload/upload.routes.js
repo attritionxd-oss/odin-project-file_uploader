@@ -3,6 +3,7 @@ import { handleSingleFileUpload } from "./upload.middleware.js";
 import { validate } from "#modules/formValidation/validate.js";
 import {
   validateCreateDirectory,
+  validateDirectoryShare,
   validateIdParam,
   validateRenameFile,
   validateShareToggle,
@@ -35,6 +36,7 @@ router.post(
   "/directories/:id/share",
   requireAuth,
   requireActive,
+  validate(validateDirectoryShare),
   controller.setDirectoryShared,
 );
 
@@ -73,6 +75,8 @@ router.post(
   validate(validateCreateDirectory),
   controller.createDirectory,
 );
+
+router.get("/directories/:id/share", controller.viewSharedDirectory);
 
 router.get("/", requireAuth, requireActive, controller.listWorkspace);
 

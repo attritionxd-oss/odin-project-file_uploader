@@ -1,0 +1,56 @@
+<div class="shared-directory__wrapper">
+  <!-- prettier-ignore -->
+  <% const fileList = typeof files !== 'undefined' && Array.isArray(files) ? files : []; %>
+
+  <section class="shared__directory">
+    <header>
+      <h2><%= title %></h2>
+      <!-- prettier-ignore -->
+      <p>Shared by: <span><%= [owner.firstName, owner.lastName].join(" ") %></span></p>
+    </header>
+
+    <% if (fileList.length === 0) { %>
+    <p class="empty-state">No files in this directory.</p>
+    <% } else { %>
+    <ul class="file-list">
+      <% fileList.forEach(file => { %>
+      <li
+        class="item-row-wrapper"
+        title="<%= file.fileMetaFmt %>"
+        aria-label="<%= file.fileMetaFmt %>"
+      >
+        <div class="item-row">
+          <div class="file-preview">
+            <% if (file.displayUrl) { %>
+            <img
+              src="<%= file.displayUrl %>"
+              class="image-preview"
+              alt="<%= file.name %> | <%= file.mimeType %>"
+            />
+            <% } else { %>
+            <div
+              title="No preview available"
+              aria-label="No preview available. Type: <%= file.type %>"
+            >
+              <%- include("../../icons/file-no-preview-icon") %>
+            </div>
+            <% } %>
+          </div>
+          <div class="file-controls">
+            <p><%= file.name %></p>
+            <!-- prettier-ignore -->
+            <p><%= file.type %>, <%= file.sizeKBytesFmt %> KB</p>
+            <a
+              href="/uploads/files/<%= file.id %>/download"
+              title="Download this file"
+              aria-label="Download this file"
+              >Download</a
+            >
+          </div>
+        </div>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+  </section>
+</div>

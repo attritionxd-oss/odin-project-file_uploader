@@ -6,8 +6,10 @@
 @import url("/css/modules/module.table.css");
 @import url("/css/modules/index-page.css");
 @import url("/css/modules/module.outlet.css");
+@import url("/css/modules/module.form.css");
 @import url("/css/modules/module.button.css");
 @import url("/css/modules/uploads/share-file.css");
+@import url("/css/modules/uploads/share-directory.css");
 @import url("/css/modules/users/manage-user.css");
 @import url("/css/modules/users/register-success.css");
 
@@ -87,6 +89,12 @@ a {
   height: 24px;
   width: 24px;
   stroke-width: 2;
+}
+
+.svg-icon-inline {
+  display: inline;
+  height: calc(var(--font-size) * 1.1);
+  width: calc(var(--font-size) * 1.1);
 }
 
 .svg-color-primary,

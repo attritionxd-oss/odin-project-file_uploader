@@ -32,9 +32,21 @@
       <section class="uploads__section-wrapper">
         <header class="uploads-header-wrapper">
           <section class="uploads-header">
-            <h1><%= title %></h1>
+            <!-- prettier-ignore -->
+            <h1><%= title %><%= !currentDirId ? "" : ` > ${currentDir.name}` %></h1>
             <% if (currentDirId) { %>
             <a href="/uploads">Back to Root</a>
+
+            <button
+              type="button"
+              class="btn btn-xs btn-no-outline js-copy-share-link"
+              title="Copy Share link"
+              aria-label="Copy Share link"
+              data-share-url="<%= currentDir.shareUrl %>"
+            >
+              <%- include("../../icons/share-icon", {classes: "svg-icon-inline"}) %>
+            </button>
+            <span class="copy-feedback" aria-live="polite"></span>
             <% } %>
           </section>
 

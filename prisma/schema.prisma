@@ -48,17 +48,18 @@ model User {
 }
 
 model Directory {
-  id        String      @id @default(uuid())
-  name      String
-  isShared  Boolean     @default(false)
-  ownerId   String
-  owner     User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  parentId  String?
-  parent    Directory?  @relation("DirectoryHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
-  children  Directory[] @relation("DirectoryHierarchy")
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-  fileItems FileItem[]
+  id             String      @id @default(uuid())
+  name           String
+  isShared       Boolean     @default(false)
+  shareExpiresAt DateTime?
+  ownerId        String
+  owner          User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parentId       String?
+  parent         Directory?  @relation("DirectoryHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children       Directory[] @relation("DirectoryHierarchy")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  fileItems      FileItem[]
 
   @@index([ownerId, parentId])
 }

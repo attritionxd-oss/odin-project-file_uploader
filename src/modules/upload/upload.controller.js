@@ -6,6 +6,10 @@ import {
   createStorageAdapter,
 } from "#services/storage/storage.service.js";
 import { renderWithLayout } from "#modules/renderer/renderHelper.js";
+import {
+  ALLOWED_SHARE_DURATIONS,
+  computeExpirationTimestamp,
+} from "#utils/computeExpirationTimestamp.js";
 
 const DISPLAYABLE_IMAGE_MIME_TYPES = new Set([
   "image/jpeg",
@@ -14,25 +18,42 @@ const DISPLAYABLE_IMAGE_MIME_TYPES = new Set([
   "image/gif",
 ]);
 
-function buildShareUrl(req, fileId) {
+function buildShareUrl(req, fileId, { type = "files" } = {}) {
+  const ALLOWED_TYPES = {
+    files: "files",
+    directories: "directories",
+  };
   const protocol = req.get("x-forwarded-proto") || req.protocol || "http";
   const host = req.get("x-forwarded-host") || req.get("host") || "localhost";
-  return `${protocol}://${host}/uploads/files/${fileId}/share`;
+  return `${protocol}://${host}/uploads/${ALLOWED_TYPES[type]}/${fileId}/share`;
 }
 
 export function createUploadController({
   prisma,
   storage = createStorageAdapter(),
 }) {
+  function isDirectoryShareActive(dir, now = new Date()) {
+    if (!dir || !dir.isShared) return false;
+    if (!dir.shareExpiresAt) return true;
+    return now < new Date(dir.shareExpiresAt);
+  }
+
   async function isDirectoryEffectivelyShared(directoryId) {
+    const now = new Date();
     let currentId = directoryId;
+
     while (currentId) {
       const dir = await prisma.directory.findUnique({
         where: { id: currentId },
-        select: { id: true, isShared: true, parentId: true },
+        select: {
+          id: true,
+          isShared: true,
+          shareExpiresAt: true,
+          parentId: true,
+        },
       });
       if (!dir) break;
-      if (dir.isShared) return true;
+      if (isDirectoryShareActive(dir, now)) return true;
       currentId = dir.parentId;
     }
     return false;
@@ -58,13 +79,21 @@ export function createUploadController({
     return `/uploads/files/${file.id}/download`;
   }
 
-  async function isFileEffectivelyShared(file) {
+  function isFileEffectivelyShared(file) {
     if (!file) return false;
     if (file.isShared) return true;
+
+    /* note: directory-level share override
+     *  uncomment this if the contents of a shared directory should be viewable,
+     *  i.e., regardless of individual file isShared status, all files within a
+     *  directory with `isShared = true` will be shared
+     */
+    /* 
     if (file.directoryId) {
       const dir = await isDirectoryEffectivelyShared(file.directoryId);
       return dir;
     }
+    */
     return false;
   }
 
@@ -74,7 +103,7 @@ export function createUploadController({
     async listWorkspace(req, res, next) {
       try {
         const parentId = req.query.dirId || null;
-        const [directoriesRaw, filesRaw] = await Promise.all([
+        const [directoriesRaw, filesRaw, currentDirRaw] = await Promise.all([
           prisma.directory.findMany({
             where: { ownerId: req.user.id, parentId },
             orderBy: { name: "asc" },
@@ -83,15 +112,26 @@ export function createUploadController({
             where: { ownerId: req.user.id, directoryId: parentId },
             orderBy: { createdAt: "desc" },
           }),
+          !parentId
+            ? {}
+            : prisma.directory.findUnique({
+                where: { ownerId: req.user.id, id: parentId },
+              }),
         ]);
 
+        const now = new Date();
         const directories = directoriesRaw.map((dir) => {
+          const active = isDirectoryShareActive(dir, now);
+          const shareUrl = buildShareUrl(req, dir.id, { type: "directories" });
           const createdAtFmt = !dir.createdAt
             ? null
             : formatTimestamp(dir.createdAt, { variant: "medium" });
           const updatedAtFmt = !dir.updatedAt
             ? null
             : formatTimestamp(dir.updatedAt, { variant: "medium" });
+          const shareExpiresAtFmt = !dir.shareExpiresAt
+            ? "n/a"
+            : formatTimestamp(dir.shareExpiresAt, { variant: "medium" });
 
           const dirMetaFmt = JSON.stringify(
             {
@@ -99,6 +139,7 @@ export function createUploadController({
               Created: createdAtFmt,
               Updated: updatedAtFmt,
               Shared: dir.isShared ? "Yes" : "No",
+              Expires: shareExpiresAtFmt,
             },
             null,
             2,
@@ -111,6 +152,10 @@ export function createUploadController({
 
           return {
             ...dir,
+            isShared: active,
+            shareUrl,
+            shareExpiresAt: active ? dir.shareExpiresAt : null,
+            shareExpiresAtFmt: active ? shareExpiresAtFmt : null,
             createdAtFmt,
             updatedAtFmt,
             dirMetaFmt,
@@ -169,6 +214,17 @@ export function createUploadController({
           };
         });
 
+        const currentDir = {
+          ...currentDirRaw,
+          id: currentDirRaw.id,
+          name: currentDirRaw.name,
+          shareUrl: !currentDirRaw.id
+            ? undefined
+            : buildShareUrl(req, parentId, {
+                type: "directories",
+              }),
+        };
+
         const renameFeedback = req.flash("renameError");
 
         if (req.accepts("html") && !req.xhr) {
@@ -176,6 +232,7 @@ export function createUploadController({
             title: "My Files",
             user: req.user,
             currentDirId: parentId,
+            currentDir,
             directories,
             files,
             renameFeedback,
@@ -183,6 +240,98 @@ export function createUploadController({
           });
         }
         return res.json({ currentDirId: parentId, directories: files });
+      } catch (error) {
+        return next(error);
+      }
+    },
+
+    async viewSharedDirectory(req, res, next) {
+      try {
+        const dirId = req.params.id;
+        const directory = await prisma.directory.findUnique({
+          where: { id: dirId },
+          include: {
+            fileItems: true,
+          },
+        });
+        if (!directory) {
+          const error = new Error("Directory not found.");
+          error.statusCode = 404;
+          return next(error);
+        }
+        const { username, firstName, lastName } = await prisma.user.findUnique({
+          where: { id: directory.ownerId },
+        });
+
+        const isShared = await isDirectoryEffectivelyShared(directory.id);
+        const isOwner = Boolean(req.user && req.user.id === directory.ownerId);
+        if (!isShared && !isOwner) {
+          const error = new Error("This directory is not shared.");
+          error.statusCode = req.user ? 403 : 401;
+          return next(error);
+        }
+
+        const files = directory.fileItems.map((file) => {
+          const type = file.mimeType.includes("/")
+            ? file.mimeType.split("/")[0]
+            : file.mimetype;
+          const displayUrl = getImageDisplayUrl(file);
+          const shareUrl = buildShareUrl(req, file.id);
+          // only using KB-based formatting since uploads are limited to 1 MB
+          const sizeKBytes =
+            file.sizeBytes > 0
+              ? String(file.sizeBytes / 1000).split(".")
+              : file.sizeBytes;
+          const sizeKBytesFmt =
+            file.sizeBytes > 0
+              ? `${sizeKBytes[0]}.${sizeKBytes[1].split("").slice(0, 1)}`
+              : file.sizeBytes;
+          const createdAtFmt = !file.createdAt
+            ? null
+            : formatTimestamp(file.createdAt, { variant: "medium" });
+          const updatedAtFmt = !file.updatedAt
+            ? null
+            : formatTimestamp(file.updatedAt, { variant: "medium" });
+
+          const fileMetaFmt = JSON.stringify(
+            {
+              Filename: file.name,
+              Type: file.type,
+              Size: `${sizeKBytesFmt} KB`,
+              Created: createdAtFmt,
+              Updated: createdAtFmt,
+              Shared: file.isShared ? "Yes" : "No",
+            },
+            null,
+            2,
+          )
+            .replaceAll(`"`, "")
+            .replaceAll("{", "")
+            .replaceAll("}", "")
+            .replaceAll("  ", "")
+            .trim();
+
+          return {
+            ...file,
+            displayUrl,
+            shareUrl,
+            type,
+            sizeKBytesFmt,
+            createdAtFmt,
+            updatedAtFmt,
+            fileMetaFmt,
+          };
+        });
+
+        if (req.accepts("html") && !req.xhr) {
+          return renderWithLayout(res, "outlets/uploads/shared-directory", {
+            title: directory.name,
+            owner: { username, firstName, lastName },
+            directory,
+            files,
+            errors: [],
+          });
+        }
       } catch (error) {
         return next(error);
       }
@@ -296,7 +445,7 @@ export function createUploadController({
         const bucketName = buildUserBucketName(req.user.id);
         const storageKey = buildCollisionSafeKey({
           directoryId,
-          originalName: req.file.originalName, // !todo:add_validation
+          originalName: req.file.originalName,
         });
 
         await storage.ensureBucket({ bucket: bucketName, isPublic: false });
@@ -448,10 +597,24 @@ export function createUploadController({
           return res.status(403).json({ error: "Forbidden" });
         }
 
+        const { isShared, duration } = matchedData(req);
+        const nextShared = Boolean(isShared);
+        let shareExpiresAt = null;
+
+        if (nextShared) {
+          if (!ALLOWED_SHARE_DURATIONS.has(duration)) {
+            const error = new Error(
+              "Duration must be one of 1d, 7d, 10d, 30d, 3m, 6m, 1y",
+            );
+            error.statusCode = 422;
+            return next(error);
+          }
+          shareExpiresAt = computeExpirationTimestamp(duration);
+        }
+
         const updated = await prisma.directory.update({
           where: { id: existing.id },
-          data: { isShared: !existing.isShared },
-          // data: { isShared: Boolean(req.body.isShared) }, // !todo: determine why use Boolean(...)
+          data: { isShared: nextShared, shareExpiresAt },
         });
 
         if (req.accepts("html") && !req.xhr) {

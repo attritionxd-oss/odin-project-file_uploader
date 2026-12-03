@@ -1,4 +1,18 @@
 import { body, param } from "express-validator";
+import { ALLOWED_SHARE_DURATIONS } from "#utils/computeExpirationTimestamp.js";
+
+export const validateDirectoryShare = [
+  param("id").isUUID().withMessage("Invalid directory ID."),
+  body("isShared")
+    .toBoolean()
+    .isBoolean()
+    .withMessage("isShared must be a boolean."),
+  body("duration")
+    .if(body("isShared").equals("true"))
+    .trim()
+    .isIn([...ALLOWED_SHARE_DURATIONS])
+    .withMessage("Duration must be one of 1d, 7d, 10d, 30d, 3m, 6m, 1y"),
+];
 
 export const validateCreateDirectory = [
   body("name")

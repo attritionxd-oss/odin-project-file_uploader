@@ -27,6 +27,7 @@ document.addEventListener("click", async (event) => {
 
   const shareUrl = button.dataset.shareUrl;
   const feedbackEl = button.nextElementSibling;
+
   if (!shareUrl) return;
 
   try {
@@ -41,5 +42,29 @@ document.addEventListener("click", async (event) => {
     if (feedbackEl) {
       feedbackEl.textContent = "Copy failed";
     }
+  }
+});
+
+document.addEventListener("click", (event) => {
+  const toggleBtn = event.target.closest(".js-share-toggle");
+  if (toggleBtn && toggleBtn.dataset.dirId) {
+    const row = toggleBtn.closest(".directory-row");
+    const popover = row?.querySelector(".js-share-popover");
+
+    document.querySelectorAll(".js-share-popover").forEach((el) => {
+      if (el !== popover) el.hidden = true;
+    });
+
+    if (popover) {
+      popover.hidden = !popover.hidden;
+    }
+
+    return;
+  }
+
+  const cancelBtn = event.target.closest(".js-cancel-share");
+  if (cancelBtn) {
+    const popover = cancelBtn.closest(".js-share-popover");
+    if (popover) popover.hidden = true;
   }
 });

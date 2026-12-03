@@ -6,21 +6,63 @@
   <ul class="item-list">
     <% dirList.forEach((dir) => { %>
     <li class="item-row-wrapper">
-      <div class="item-row" title="<%= dir.dirMetaFmt %>">
+      <div class="item-row directory-row" title="<%= dir.dirMetaFmt %>">
         <!-- prettier-ignore -->
         <a class="item-name" href="/uploads?dirId=<%= dir.id %>"><%= dir.name %></a>
-        <form action="/uploads/directories/<%= dir.id %>/share" method="post">
-          <button
-            type="submit"
-            class="btn btn-sm btn-thin btn-no-outline"
+        <button
+          type="submit"
+          class="js-share-toggle btn btn-sm btn-thin btn-no-outline"
+          data-endpoint="/uploads/directories/<%= dir.id %>/share"
+          data-dir-id="<%= dir.id %>"
+          data-is-shared="<%= dir.isShared ? 'true' : 'false' %>"
+          data-next-shared="<%= !dir.isShared %>"
+          title="<%= dir.isShared ? 'Disable' : 'Enable' %> sharing. Currently: <%= dir.isShared ? 'Shared' : 'Private' %>"
+          aria-label="<%= dir.isShared ? 'Disable' : 'Enable' %> sharing. Currently: <%= dir.isShared ? 'Shared' : 'Private' %>"
+        >
+          <%- dir.isShared ? include("../../../icons/unlocked-icon") : include("../../../icons/locked-icon") %>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-sm btn-thin btn-no-outline js-copy-share-link"
+          title="Copy Share link<%= dir.shareUrl %>"
+          aria-label="Copy Share link"
+          data-share-url="<%= dir.shareUrl %>"
+        >
+          <%- include("../../../icons/share-icon") %>
+        </button>
+        <span class="copy-feedback" aria-live="polite"></span>
+
+        <div
+          class="share-duration-popover js-share-popover"
+          data-dir-id="<%= dir.id %>"
+          hidden
+        >
+          <form
+            class="js-directory-share-form"
+            action="/uploads/directories/<%= dir.id %>/share"
+            method="post"
             data-endpoint="/uploads/directories/<%= dir.id %>/share"
-            data-next-shared="<%= !dir.isShared %>"
-            title="<%= dir.isShared ? 'Disable' : 'Enable' %> sharing. Currently: <%= dir.isShared ? 'Shared' : 'Private' %>"
-            aria-label="<%= dir.isShared ? 'Disable' : 'Enable' %> sharing. Currently: <%= dir.isShared ? 'Shared' : 'Private' %>"
           >
-            <%- dir.isShared ? include("../../../icons/unlocked-icon") : include("../../../icons/locked-icon") %>
-          </button>
-        </form>
+            <input type="hidden" name="isShared" value="true" />
+            <label for="share-duration-<%= dir.id %>"
+              >Share duration (includes subdirectories &amp; files)</label
+            >
+            <select id="share-duration-<%= dir.id %>" name="duration" required>
+              <option value="1d">1d</option>
+              <option value="7d">7d</option>
+              <option value="10d">10d</option>
+              <option value="30d">30d</option>
+              <option value="3m">3m</option>
+              <option value="6m">6m</option>
+              <option value="1y">1y</option>
+            </select>
+            <div class="popover-actions">
+              <button type="submit">Enable share</button>
+              <button type="button" class="js-cancel-share">Cancel</button>
+            </div>
+          </form>
+        </div>
       </div>
     </li>
     <% }) %>
