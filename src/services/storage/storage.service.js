@@ -18,8 +18,8 @@ function pathSafeName(fileName) {
   return base.slice(0, 120) || "file";
 }
 
-export function buildCollisionSafeKey({ directoryId = "root", originalName }) {
-  const safeName = pathSafeName(originalName);
+export function buildCollisionSafeKey({ directoryId = "root", originalname }) {
+  const safeName = pathSafeName(originalname);
   const folder = directoryId ? `dir-${directoryId}` : "root";
   return `${folder}/${crypto.randomUUID()}-${safeName}`;
 }

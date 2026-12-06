@@ -17,6 +17,9 @@ export const validateDirectoryShare = [
 export const validateCreateDirectory = [
   body("name")
     .trim()
+    .notEmpty()
+    .withMessage("Directory name cannot be empty.")
+    .if(body("name").trim().notEmpty())
     .isLength({ min: 1, max: 100 })
     .withMessage("Directory must be between 1 and 100 characters.")
     .matches(/^[a-zA-Z0-9 _.-]+$/)
@@ -38,6 +41,10 @@ export const validateRenameFile = [
 
 export const validateIdParam = [
   param("id").isUUID().withMessage("Invalid resource ID."),
+];
+
+export const validateUploadFile = [
+  param("directoryId").optional().isUUID().withMessage("Invalid directory ID."),
 ];
 
 export const validateShareToggle = [

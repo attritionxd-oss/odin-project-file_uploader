@@ -26,6 +26,7 @@
       <% const activeDirId = typeof currentDirId !== 'undefined' && currentDirId ? currentDirId : (safeFormData.parentId || safeFormData.directoryId || ''); %>
       <% const dirList = typeof directories !== 'undefined' && Array.isArray(directories) ? directories : []; %>
       <% const fileList = typeof files !== 'undefined' && Array.isArray(files) ? files : []; %>
+      <% const activeNewDirFeedback = typeof newDirFeedback !== "undefined" && newDirFeedback ? newDirFeedback : null; %>
 
       <%- include("../uploads/partials/directories", {dirList: dirList}) %>
 
@@ -52,34 +53,36 @@
 
           <section class="uploads-actions">
             <form action="/uploads/directories" method="POST" class="card-form">
-              <h3>New Directory</h3>
-              <span>
-                <% if (activeDirId) { %>
-                <input
-                  type="hidden"
-                  name="parentId"
-                  value="<%= activeDirId %>"
-                />
-                <% } %>
-                <input
-                  id="dir-name"
-                  name="name"
-                  type="text"
-                  maxlength="100"
-                  placeholder="Directory Name"
-                  value="<%= safeFormData.name || '' %>"
-                  required
-                  class="uploads__input-text"
-                />
-                <button
-                  type="submit"
-                  class="btn btn-sm"
-                  title="Create directory"
-                  aria-label="Create directory"
-                >
-                  Create Directory
-                </button>
-              </span>
+              <% if (activeDirId) { %>
+              <input type="hidden" name="parentId" value="<%= activeDirId %>" />
+              <% } %>
+              <label
+                for="dir-name"
+                title="<%= JSON.stringify(activeNewDirFeedback, null, 2) %>"
+              >
+                New Directory
+              </label>
+              <input
+                id="dir-name"
+                name="name"
+                type="text"
+                maxlength="100"
+                placeholder="Directory Name"
+                value="<%= safeFormData.name || '' %>"
+                required
+                class="uploads__input-text"
+              />
+              <p class="new-dir-error" role="alert">
+                <%= activeNewDirFeedback?.message %>
+              </p>
+              <button
+                type="submit"
+                class="btn btn-sm"
+                title="Create directory"
+                aria-label="Create directory"
+              >
+                Create Directory
+              </button>
             </form>
             <form
               action="/uploads/files"
@@ -87,32 +90,29 @@
               enctype="multipart/form-data"
               class="card-form"
             >
-              <h3>Upload File (Max 1 MB)</h3>
-              <span>
-                <% if (activeDirId) { %>
-                <input
-                  type="hidden"
-                  name="directoryId"
-                  value="<%= activeDirId %>"
-                />
-                <% } %>
-                <label for="upload-file">Select File</label>
-                <input
-                  id="upload-file"
-                  name="file"
-                  type="file"
-                  required
-                  class="uploads__input-file sm"
-                />
-                <button
-                  type="submit"
-                  class="btn btn-sm btn-thin"
-                  title="Upload selected file"
-                  aria-label="Upload selected file"
-                >
-                  <%- include("../../icons/upload-icon") %>
-                </button>
-              </span>
+              <% if (activeDirId) { %>
+              <input
+                type="hidden"
+                name="directoryId"
+                value="<%= activeDirId %>"
+              />
+              <% } %>
+              <label for="upload-file">Upload File (Max 1 MB)</label>
+              <input
+                id="upload-file"
+                name="file"
+                type="file"
+                required
+                class="uploads__input-file sm"
+              />
+              <button
+                type="submit"
+                class="btn btn-sm btn-thin"
+                title="Upload selected file"
+                aria-label="Upload selected file"
+              >
+                <%- include("../../icons/upload-icon") %>
+              </button>
             </form>
 
             <% if (safeErrors.length > 0) { %>

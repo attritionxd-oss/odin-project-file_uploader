@@ -7,6 +7,7 @@ import {
   validateIdParam,
   validateRenameFile,
   validateShareToggle,
+  validateUploadFile,
 } from "./upload.validation.js";
 import { requireActive, requireAuth } from "#modules/auth/auth.middleware.js";
 import { createUploadController } from "./upload.controller.js";
@@ -64,6 +65,7 @@ router.post(
   "/files",
   requireActive,
   requireAuth,
+  validate(validateUploadFile),
   handleSingleFileUpload("file"),
   controller.uploadFile,
 );

@@ -10,11 +10,11 @@ describe("storage.service", () => {
     const bucket = buildUserBucketName("User-123");
     const keyA = buildCollisionSafeKey({
       directoryId: "d1",
-      originalName: "../../report.pdf",
+      originalname: "../../report.pdf",
     });
     const keyB = buildCollisionSafeKey({
       directoryId: "d1",
-      originalName: "../../report.pdf",
+      originalname: "../../report.pdf",
     });
 
     expect(bucket).toBe("user-user-123");

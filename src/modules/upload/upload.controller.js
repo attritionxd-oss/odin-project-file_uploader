@@ -227,6 +227,7 @@ export function createUploadController({
         };
 
         const renameFeedback = req.flash("renameError");
+        const newDirFeedback = req.flash("directoryNameError");
 
         if (req.accepts("html") && !req.xhr) {
           return res.render("layouts/uploads/uploads", {
@@ -237,6 +238,7 @@ export function createUploadController({
             directories,
             files,
             renameFeedback,
+            newDirFeedback,
             errors: [],
           });
         }
@@ -396,13 +398,39 @@ export function createUploadController({
     },
 
     async createDirectory(req, res, next) {
-      try {
-        const { name, parentId } = req.body;
-        const normalizedParentId = parentId || null;
+      const redirectWithError = (status, message, dirId) => {
+        req.flash("directoryNameError", {
+          name: req.body?.name ?? "",
+          message,
+        });
 
-        if (normalizedParentId) {
+        if (req.accepts("html") && !req.xhr) {
+          return res.redirect(dirId ? `/uploads?dirId=${dirId}` : "/uploads");
+        }
+        return res.status(status).json({ error: message });
+      };
+
+      try {
+        const normalizedParentId = req.body?.parentId || null;
+        let redirectToId = "";
+        if (Boolean(normalizedParentId) && !validateUuidV4(req.body.parentId)) {
+          const error = new Error("Directory not found.");
+          error.statusCode = 404;
+          return next(error);
+        } else {
+          redirectToId = req.body?.parentId;
+        }
+
+        const validationErrors = req.validationErrors;
+        if (validationErrors?.length > 0) {
+          return redirectWithError(422, validationErrors[0].msg, redirectToId);
+        }
+
+        const { name, parentId } = matchedData(req);
+
+        if (parentId) {
           const parent = await prisma.directory.findFirst({
-            where: { id: normalizedParentId, ownerId: req.user.id },
+            where: { id: parentId, ownerId: req.user.id },
           });
           if (!parent) {
             const error = new Error("Parent directory not found.");
@@ -414,16 +442,14 @@ export function createUploadController({
         const directory = await prisma.directory.create({
           data: {
             name,
-            parentId: normalizedParentId,
+            parentId: parentId,
             ownerId: req.user.id,
           },
         });
 
         if (req.accepts("html") && !req.xhr) {
           return res.redirect(
-            normalizedParentId
-              ? `/uploads?dirId=${normalizedParentId}`
-              : "/uploads",
+            parentId ? `/uploads?dirId=${parentId}` : "/uploads",
           );
         }
 
@@ -438,6 +464,13 @@ export function createUploadController({
         if (!req.file) {
           const error = new Error("No file provided.");
           error.statusCode = 400;
+          return next(error);
+        }
+
+        const validationErrors = req.validationErrors;
+        if (validationErrors?.length > 0) {
+          const error = new Error(validationErrors[0].msg);
+          error.statusCode = 422;
           return next(error);
         }
 
@@ -456,7 +489,7 @@ export function createUploadController({
         const bucketName = buildUserBucketName(req.user.id);
         const storageKey = buildCollisionSafeKey({
           directoryId,
-          originalName: req.file.originalName,
+          originalname: req.file.originalname,
         });
 
         await storage.ensureBucket({ bucket: bucketName, isPublic: false });
