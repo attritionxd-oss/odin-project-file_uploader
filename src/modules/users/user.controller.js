@@ -52,11 +52,19 @@ export const userController = {
       delete newUser.hash;
       delete newUser.salt;
 
-      return renderWithLayout(res, "outlets/users/register-success", {
-        title: "Registration successful!",
-        user: newUser,
-        showSuccessHeader: true,
-        error: null,
+      req.login(newUser, (err) => {
+        if (err) {
+          return next(err);
+        }
+
+        return renderWithLayout(res, "outlets/users/register-success", {
+          title: "Registration successful!",
+          user: newUser,
+          currentUser: newUser,
+          isAuthenticated: req.isAuthenticated(),
+          showSuccessHeader: true,
+          error: null,
+        });
       });
     } catch (error) {
       next(error);
@@ -126,11 +134,16 @@ export const userController = {
         const error = new Error(`User #${req.user.id} was not found.`);
         error.statusCode = 404;
         return next(error);
+      } else {
+        delete activatedUser.hash;
+        delete activatedUser.salt;
+        res.locals.currentUser = activatedUser;
+        res.locals.isActivated = activatedUser.status === "ACTIVATED";
       }
 
       return renderWithLayout(res, "outlets/users/activate-success", {
         title: "Activation successful",
-        user: req.user,
+        user: res.locals.currentUser,
       });
     } catch (error) {
       next(error);
