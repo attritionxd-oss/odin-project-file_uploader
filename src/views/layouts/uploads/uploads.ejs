@@ -56,12 +56,7 @@
               <% if (activeDirId) { %>
               <input type="hidden" name="parentId" value="<%= activeDirId %>" />
               <% } %>
-              <label
-                for="dir-name"
-                title="<%= JSON.stringify(activeNewDirFeedback, null, 2) %>"
-              >
-                New Directory
-              </label>
+              <label for="dir-name">New Directory</label>
               <input
                 id="dir-name"
                 name="name"

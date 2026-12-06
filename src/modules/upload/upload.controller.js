@@ -593,9 +593,19 @@ export function createUploadController({
           where: { id: fileId },
         });
         if (!existing) {
+          if (req.accepts("html") && !req.xhr) {
+            const error = new Error("File not found.");
+            error.statusCode = 404;
+            return next(error);
+          }
           return res.status(404).json({ error: "File not found" });
         }
         if (existing.ownerId !== req.user.id) {
+          if (req.accepts("html") && !req.xhr) {
+            const error = new Error("Forbidden");
+            error.statusCode = 403;
+            return next(error);
+          }
           return res.status(403).json({ error: "Forbidden" });
         }
 
@@ -623,9 +633,19 @@ export function createUploadController({
           where: { id: req.params.id },
         });
         if (!existing) {
+          if (req.accepts("html") && !req.xhr) {
+            const error = new Error("File not found.");
+            error.statusCode = 404;
+            return next(error);
+          }
           return res.status(404).json({ error: "File not found" });
         }
         if (existing.ownerId !== req.user.id) {
+          if (req.accepts("html") && !req.xhr) {
+            const error = new Error("Forbidden");
+            error.statusCode = 404;
+            return next(error);
+          }
           return res.status(403).json({ error: "Forbidden" });
         }
 
@@ -653,9 +673,19 @@ export function createUploadController({
           where: { id: req.params.id },
         });
         if (!existing) {
+          if (req.accepts("html") && !req.xhr) {
+            const error = new Error("Directory not found.");
+            error.statusCode = 404;
+            return next(error);
+          }
           return res.status(404).json({ error: "Directory not found" });
         }
         if (existing.ownerId !== req.user.id) {
+          if (req.accepts("html") && !req.xhr) {
+            const error = new Error("Forbidden");
+            error.statusCode = 404;
+            return next(error);
+          }
           return res.status(403).json({ error: "Forbidden" });
         }
 
@@ -698,9 +728,19 @@ export function createUploadController({
           where: { id: req.params.id },
         });
         if (!existing) {
+          if (req.accepts("html") && !req.xhr) {
+            const error = new Error("File not found.");
+            error.statusCode = 404;
+            return next(error);
+          }
           return res.status(404).json({ error: "File not found" });
         }
         if (existing.ownerId !== req.user.id) {
+          if (req.accepts("html") && !req.xhr) {
+            const error = new Error("Forbidden");
+            error.statusCode = 404;
+            return next(error);
+          }
           return res.status(403).json({ error: "Forbidden" });
         }
 
