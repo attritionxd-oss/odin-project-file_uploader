@@ -106,6 +106,7 @@
               </ul>
             </td>
             <% if (currentUser.role === "ADMIN") { %>
+            <% if (currentUser.username !== user.username) { %>
             <td class="col-actions">
               <div class="actions-group">
                 <% if (user.status === "pending activation") { %>
@@ -143,6 +144,24 @@
                 <% } %>
               </div>
             </td>
+            <% } else { %>
+            <td class="col-actions">
+              <div class="actions-group">
+                <!-- prettier-ignore -->
+                <a
+                  class="btn btn-sm"
+                  href="/users/profile"
+                  aria-label="Edit user profile"
+                >Edit profile</a>
+                <!-- prettier-ignore -->
+                <a
+                  class="btn btn-sm"
+                  href="/users/password"
+                  aria-label="Change your password"
+                >Change password</a>
+              </div>
+            </td>
+            <% } %>
             <% } %>
           </tr>
           <% }) %>
