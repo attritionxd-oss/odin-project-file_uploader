@@ -34,6 +34,8 @@
     "db:studio:test": "node --env-file=.env.test.local ./node_modules/prisma/build/index.js studio",
     "db:seed": "node --env-file=.env.development.local ./prisma/seed.js",
     "db:seed:test": "node --env-file=.env.test.local ./prisma/seed.js",
+    "prisma:migrate:dev": "node --env-file=.env.development.local ./node_modules/prisma/build/index.js migrate dev",
+    "prisma:migrate:reset": "node --env-file=.env.development.local ./node_modules/prisma/build/index.js migrate reset",
     "test": "node --env-file=.env.test.local ./node_modules/.bin/jest --watch --runInBand --detectOpenHandles",
     "test:config": "node --env-file=.env.development.local ./node_modules/.bin/jest --config ./tests/config/jest.confirmation.config.js --watch --runInBand"
   },
