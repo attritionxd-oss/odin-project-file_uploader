@@ -1,0 +1,47 @@
+version: "1"
+projects:
+  - name: Odin projects
+    environments:
+      - name: Production
+        services:
+          - type: web
+            name: odin-project-file_uploader
+            runtime: node
+            repo: https://github.com/attritionxd-oss/odin-project-file_uploader
+            plan: free
+            envVars:
+              - key: DATABASE_URL_POOLED
+                sync: false
+              - key: DATABASE_URL
+                sync: false
+              - key: NODE_ENV
+                sync: false
+              - key: SESSION_SECRET
+                sync: false
+              - key: SEED_ADMIN_PASSWORD
+                sync: false
+              - key: SEED_MOD_PASSWORD
+                sync: false
+              - key: SEED_USER_PASSOWRD
+                sync: false
+              - key: ACTIVATION_SECRET_CODE
+                sync: false
+              - key: SUPABASE_SERVICE_ROLE_KEY
+                sync: false
+              - key: SUPABASE_URL
+                sync: false
+            region: virginia
+            buildCommand: npm install && npx prisma migrate generate
+            preDeployCommand: npx prisma migrate deploy && npm run db:seed
+            startCommand: npm start
+            autoDeployTrigger: "off"
+            buildFilter:
+              paths:
+                - src/**
+                - public/**
+                - package.json
+                - package-lock.json
+              ignoredPaths:
+                - "*"
+                - .*
+                - sandbox/**
