@@ -41,4 +41,4 @@ sandbox/
 /generated/prisma
 
 # --- private ---
-.README.md
+.*.md
