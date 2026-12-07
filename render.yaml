@@ -31,7 +31,7 @@ projects:
               - key: SUPABASE_URL
                 sync: false
             region: virginia
-            buildCommand: npm install && npx prisma migrate generate && npx prisma migrate deploy && npm run db:seed
+            buildCommand: npm install && npx prisma generate && npx prisma migrate deploy && npx prisma migrate reset && npm run db:seed
             startCommand: npm start
             autoDeployTrigger: "off"
             buildFilter:
