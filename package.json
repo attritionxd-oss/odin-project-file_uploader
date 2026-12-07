@@ -33,7 +33,7 @@
     "db:studio": "node --env-file=.env.development.local ./node_modules/prisma/build/index.js studio",
     "db:studio:test": "node --env-file=.env.test.local ./node_modules/prisma/build/index.js studio",
     "db:seed": "node ./prisma/seed.prod.js",
-    "db:seed:dev": "node --env-file=.env.development.local ./prisma/seed.js --reset-passwords",
+    "db:seed:dev": "node --env-file=.env.development.local ./prisma/seed.js",
     "db:seed:test": "node --env-file=.env.test.local ./prisma/seed.js",
     "prisma:migrate:dev": "node --env-file=.env.development.local ./node_modules/prisma/build/index.js migrate dev",
     "prisma:migrate:reset": "node --env-file=.env.development.local ./node_modules/prisma/build/index.js migrate reset",

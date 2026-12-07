@@ -86,9 +86,7 @@ async function seed({ resetPasswords = false } = {}) {
 
 const isDirectExecution = process.argv[1] === fileURLToPath(import.meta.url);
 if (isDirectExecution) {
-  const resetPasswords = process.argv.includes("--reset-passwords");
-
-  seed({ resetPasswords })
+  seed({ resetPasswords: true })
     .catch((error) => {
       console.error("[SEED ERROR]", error);
       process.exitCode = 1;
